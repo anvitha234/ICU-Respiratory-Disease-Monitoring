@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICU Real-Time Patient Monitoring</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            padding: 16px 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            font-size: 28px;
+        }
+
+        .header-status {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            font-size: 13px;
+        }
+        
+        .refresh-btn {
+            background: rgba(59, 130, 246, 0.3);
+            border: 1px solid #3b82f6;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            background: rgba(59, 130, 246, 0.5);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.9); }
+        }
+
+        /* Three Column Layout */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 320px 1fr 400px;
+            gap: 20px;
+            padding: 20px;
+            height: calc(100vh - 80px);
+            overflow: hidden;
+        }
+
+        /* Left Panel - Alerts & Patients */
+        .alerts-panel {
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            padding: 16px 20px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid rgba(59, 130, 246, 0.5);
+        }
+
+        .alert-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .alert-card {
+            background: rgba(30, 58, 138, 0.3);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .alert-card:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.6);
+            transform: translateX(4px);
+        }
+
+        .alert-card.selected {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+            border-width: 2px;
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .patient-id {
+            font-weight: 700;
+            font-size: 18px;
+            color: #60a5fa;
+        }
+
+        .alert-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .alert-badge.critical { background: #dc2626; }
+        .alert-badge.warning { background: #f59e0b; }
+        .alert-badge.normal { background: #10b981; }
+
+        .alert-disease {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
+
+        .alert-probability {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Middle Panel - Real-Time Vital Graphs */
+        .vitals-panel {
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .vitals-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(59, 130, 246, 0.5);
+        }
+
+        .vitals-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .vitals-patient-info {
+            font-size: 16px;
+            font-weight: 700;
+            color: #60a5fa;
+        }
+
+        /* Vital Parameter Selector */
+        .vital-selector {
+            padding: 16px 20px;
+            background: rgba(15, 23, 42, 0.5);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .selector-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+
+        .vital-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .vital-btn {
+            padding: 8px 14px;
+            border: 1.5px solid rgba(59, 130, 246, 0.4);
+            background: rgba(30, 58, 138, 0.3);
+            color: #cbd5e1;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .vital-btn:hover {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+        }
+
+        .vital-btn.active {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            border-color: #3b82f6;
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Current Values Display */
+        .current-values {
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.5);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .value-card {
+            background: rgba(30, 58, 138, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .value-label {
+            font-size: 10px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .value-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #60a5fa;
+            font-family: 'Consolas', monospace;
+        }
+
+        .value-number.critical { color: #f87171; }
+        .value-number.warning { color: #fbbf24; }
+        .value-number.normal { color: #34d399; }
+
+        .value-unit {
+            font-size: 10px;
+            color: #64748b;
+            margin-left: 2px;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            flex: 1;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .chart-wrapper {
+            height: 100%;
+            position: relative;
+        }
+
+        /* Right Panel - Agent Actions */
+        .agent-panel {
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .agent-status-bar {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid rgba(59, 130, 246, 0.5);
+        }
+
+        .agent-status-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        .agent-status-value {
+            font-size: 28px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .agent-status-value.critical { color: #fca5a5; }
+        .agent-status-value.warning { color: #fcd34d; }
+        .agent-status-value.stable { color: #6ee7b7; }
+        .agent-status-value.normal { color: #6ee7b7; }
+
+        .agent-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .agent-section {
+            margin-bottom: 24px;
+        }
+
+        .agent-section-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #60a5fa;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .agent-criticality {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            background: rgba(30, 58, 138, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .criticality-icon {
+            font-size: 32px;
+        }
+
+        .criticality-text {
+            flex: 1;
+        }
+
+        .criticality-label {
+            font-size: 10px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .criticality-value {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .agent-recommendation {
+            background: rgba(30, 58, 138, 0.2);
+            border-left: 3px solid #3b82f6;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .recommendation-icon {
+            color: #60a5fa;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .recommendation-text {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+
+        .agent-escalation {
+            background: rgba(220, 38, 38, 0.1);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .escalation-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .escalation-icon {
+            color: #f87171;
+            font-size: 18px;
+        }
+
+        .escalation-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #fca5a5;
+            text-transform: uppercase;
+        }
+
+        .escalation-reason {
+            font-size: 12px;
+            color: #fecaca;
+            line-height: 1.5;
+        }
+
+        .agent-timeline {
+            margin-top: 16px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-left: 8px;
+            border-left: 2px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .timeline-time {
+            font-size: 10px;
+            color: #64748b;
+            min-width: 60px;
+        }
+
+        .timeline-content {
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.7);
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #64748b;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-title">
+            <span class="header-icon">🏥</span>
+            ICU Real-Time Monitoring Dashboard
+        </div>
+        <div class="header-status">
+            <div class="status-indicator">
+                <div class="status-dot" id="connectionDot"></div>
+                <span id="connectionStatus">Connecting...</span>
+            </div>
+            <div class="status-indicator">
+                <span id="currentTime">--:--:--</span>
+            </div>
+            <button class="refresh-btn" onclick="forceRefresh()" title="Force Refresh">🔄 Refresh</button>
+        </div>
+    </div>
+
+    <!-- Three Column Layout -->
+    <div class="dashboard-container">
+        <!-- Left: Alerts & Patients -->
+        <div class="alerts-panel">
+            <div class="panel-header">
+                📊 PATIENT ALERTS
+            </div>
+            <div class="alert-list" id="alertList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">⏳</div>
+                    <div class="empty-state-text">Waiting for patient data...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle: Real-Time Vital Graphs -->
+        <div class="vitals-panel">
+            <div class="vitals-header">
+                <div class="vitals-title">📈 REAL-TIME VITAL SIGNS</div>
+                <div class="vitals-patient-info" id="selectedPatientId">Select Patient</div>
+            </div>
+            
+            <div class="vital-selector">
+                <div class="selector-label">Select Vital Parameters:</div>
+                <div class="vital-buttons">
+                    <button class="vital-btn active" onclick="selectVital('SpO2')">SpO₂</button>
+                    <button class="vital-btn" onclick="selectVital('HR')">Heart Rate</button>
+                    <button class="vital-btn" onclick="selectVital('RR')">Resp. Rate</button>
+                    <button class="vital-btn" onclick="selectVital('MAP')">MAP</button>
+                    <button class="vital-btn" onclick="selectVital('FiO2')">FiO₂</button>
+                    <button class="vital-btn" onclick="selectVital('ETCO2')">ETCO₂</button>
+                </div>
+            </div>
+
+            <div class="current-values" id="currentValues">
+                <!-- Current values will be populated here -->
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-wrapper">
+                    <canvas id="vitalChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Agent Actions -->
+        <div class="agent-panel">
+            <div class="agent-status-bar">
+                <div class="agent-status-label">Agent Status</div>
+                <div class="agent-status-value normal" id="agentStatus">NORMAL</div>
+            </div>
+            
+            <div class="agent-content" id="agentContent">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🤖</div>
+                    <div class="empty-state-text">Select a patient to view agent analysis...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let patients = {};
+        let selectedPatientId = null;
+        let selectedVital = 'SpO2';
+        let vitalChart = null;
+        let vitalHistory = {};
+        let ws = null;
+        let serverHistory = {}; // Store history from server
+
+        // Vital sign mapping
+        const vitalMapping = {
+            'SpO2': 'Solar8000/PLETH_SPO2',
+            'HR': 'Solar8000/HR',
+            'RR': 'Solar8000/VENT_RR',
+            'MAP': 'MAP_combined',
+            'FiO2': 'Solar8000/FIO2',
+            'ETCO2': 'Solar8000/ETCO2'
+        };
+
+        // Initialize Chart
+        function initChart() {
+            const ctx = document.getElementById('vitalChart').getContext('2d');
+            vitalChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'SpO₂',
+                        data: [],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 750
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(59, 130, 246, 0.1)'
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { size: 12 }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(59, 130, 246, 0.1)'
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { size: 11 },
+                                maxTicksLimit: 10
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                color: '#cbd5e1',
+                                font: { size: 13, weight: 'bold' }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleColor: '#60a5fa',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#3b82f6',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // WebSocket Connection
+        function connectWebSocket() {
+            ws = new WebSocket(`ws://${window.location.host}/ws`);
+            
+            ws.onopen = () => {
+                console.log('WebSocket connected');
+                updateConnectionStatus(true);
+            };
+            
+            ws.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                handleWebSocketMessage(message);
+            };
+            
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                updateConnectionStatus(false);
+            };
+            
+            ws.onclose = () => {
+                console.log('WebSocket closed, reconnecting...');
+                updateConnectionStatus(false);
+                setTimeout(connectWebSocket, 3000);
+            };
+        }
+
+        function handleWebSocketMessage(message) {
+            console.log('WebSocket message received:', message.type, message);
+            
+            if (message.type === 'initial_state') {
+                patients = message.patients || {};
+                serverHistory = message.history || {};
+                console.log('Initial state:', Object.keys(patients).length, 'patients');
+                renderAlertList();
+                
+                // Auto-select first patient if none selected
+                if (!selectedPatientId && Object.keys(patients).length > 0) {
+                    const firstPatientId = Object.keys(patients)[0];
+                    console.log('Auto-selecting first patient:', firstPatientId);
+                    selectPatient(firstPatientId);
+                }
+            } else if (message.type === 'patient_update') {
+                const patientId = message.patient_id;
+                const data = message.data;
+                
+                console.log(`Patient update received for: ${patientId}`, {
+                    hasData: !!data,
+                    patientData: data?.patient_data,
+                    timestamp: data?.timestamp
+                });
+                
+                if (!data || !data.patient_data) {
+                    console.error('Invalid update data:', data);
+                    return;
+                }
+                
+                patients[patientId] = data;
+                
+                // Auto-select first patient if none selected
+                if (!selectedPatientId) {
+                    console.log('Auto-selecting patient on first update:', patientId);
+                    selectPatient(patientId);
+                }
+                
+                // ALWAYS update if this is the selected patient
+                if (patientId === selectedPatientId) {
+                    console.log(`Updating charts for selected patient: ${patientId}`);
+                    updateVitalHistory(data);
+                    updateCurrentValues(data);
+                    updateAgentPanel(data);
+                } else {
+                    console.log(`Update received for patient ${patientId}, but selected is ${selectedPatientId}`);
+                }
+                
+                renderAlertList();
+            }
+        }
+
+        function updateVitalHistory(data) {
+            if (!selectedPatientId) {
+                console.warn('updateVitalHistory called but no patient selected');
+                return;
+            }
+            
+            const patientData = data.patient_data || {};
+            console.log('updateVitalHistory - patientData:', patientData);
+            
+            // Use server timestamp if available, otherwise use current time
+            let timestamp;
+            if (data.timestamp) {
+                const date = new Date(data.timestamp);
+                // Format with milliseconds for uniqueness
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                const seconds = String(date.getSeconds()).padStart(2, '0');
+                const ms = String(date.getMilliseconds()).padStart(3, '0');
+                timestamp = `${hours}:${minutes}:${seconds}.${ms}`;
+            } else {
+                const now = new Date();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                const ms = String(now.getMilliseconds()).padStart(3, '0');
+                timestamp = `${hours}:${minutes}:${seconds}.${ms}`;
+            }
+            
+            if (!vitalHistory[selectedPatientId]) {
+                vitalHistory[selectedPatientId] = {
+                    timestamps: [],
+                    values: {}
+                };
+            }
+            
+            const history = vitalHistory[selectedPatientId];
+            history.timestamps.push(timestamp);
+            console.log(`Added timestamp: ${timestamp}, total points: ${history.timestamps.length}`);
+            
+            // Store values for all vitals
+            for (const [key, field] of Object.entries(vitalMapping)) {
+                if (!history.values[key]) history.values[key] = [];
+                const value = patientData[field];
+                history.values[key].push(value !== undefined && value !== null ? parseFloat(value) : null);
+                console.log(`  ${key} (${field}): ${value} -> ${history.values[key][history.values[key].length - 1]}`);
+            }
+            
+            // Keep last 50 points for smoother graphs
+            if (history.timestamps.length > 50) {
+                history.timestamps.shift();
+                Object.keys(history.values).forEach(key => {
+                    history.values[key].shift();
+                });
+            }
+            
+            console.log('Calling updateChart...');
+            updateChart();
+        }
+
+        function updateChart() {
+            if (!vitalChart) {
+                console.error('Chart not initialized!');
+                return;
+            }
+            
+            if (!selectedPatientId) {
+                console.log('No patient selected, skipping chart update');
+                return;
+            }
+            
+            if (!vitalHistory[selectedPatientId]) {
+                console.log('No history for patient:', selectedPatientId);
+                return;
+            }
+            
+            const history = vitalHistory[selectedPatientId];
+            const vitalData = history.values[selectedVital] || [];
+            
+            if (vitalData.length === 0) {
+                console.log('No data points for', selectedVital);
+                return;
+            }
+            
+            console.log(`Updating chart: ${selectedVital}, ${vitalData.length} data points`);
+            console.log('Sample data:', vitalData.slice(-5));
+            console.log('Sample timestamps:', history.timestamps.slice(-5));
+            
+            // Use simple array format with labels for x-axis
+            vitalChart.data.labels = [...history.timestamps]; // Create new array reference
+            vitalChart.data.datasets[0].data = [...vitalData]; // Create new array reference
+            vitalChart.data.datasets[0].label = getVitalLabel(selectedVital);
+            
+            // Force update with animation
+            try {
+                vitalChart.update('active');
+                console.log('Chart updated successfully');
+            } catch (error) {
+                console.error('Error updating chart:', error);
+            }
+        }
+
+        function updateCurrentValues(data) {
+            const patientData = data.patient_data || {};
+            const valuesHtml = Object.entries(vitalMapping).map(([key, field]) => {
+                const value = patientData[field];
+                const displayValue = value !== undefined && value !== null ? Math.round(value) : '--';
+                const status = getVitalStatus(key, value);
+                const unit = getVitalUnit(key);
+                
+                return `
+                    <div class="value-card">
+                        <div class="value-label">${getVitalLabel(key)}</div>
+                        <div class="value-number ${status}">
+                            ${displayValue}<span class="value-unit">${unit}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('currentValues').innerHTML = valuesHtml;
+        }
+
+        function updateAgentPanel(data) {
+            const agentStatus = data.agent_status || 'Unknown';
+            const agentRec = data.agent_recommendation || 'No recommendation available';
+            const alerts = data.alerts || [];
+            const primaryAlert = data.primary_alert || null;
+            
+            // Update status bar
+            const statusEl = document.getElementById('agentStatus');
+            statusEl.textContent = agentStatus.toUpperCase();
+            statusEl.className = 'agent-status-value ' + agentStatus.toLowerCase();
+            
+            let contentHtml = '';
+            
+            if (agentStatus === 'Unknown' || agentStatus === 'stable' || alerts.length === 0) {
+                // Normal condition
+                contentHtml = `
+                    <div class="agent-section">
+                        <div class="agent-criticality">
+                            <div class="criticality-icon">✅</div>
+                            <div class="criticality-text">
+                                <div class="criticality-label">Patient Status</div>
+                                <div class="criticality-value" style="color: #6ee7b7;">Normal Condition</div>
+                            </div>
+                        </div>
+                        
+                        <div class="agent-recommendation">
+                            <div class="recommendation-icon">💡 Agent Assessment</div>
+                            <div class="recommendation-text">
+                                Patient condition is stable. All vital signs within normal ranges. Continue routine monitoring.
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Critical or warning condition
+                const criticalityIcon = agentStatus === 'Critical' ? '🚨' : '⚠️';
+                const criticalityColor = agentStatus === 'Critical' ? '#fca5a5' : '#fcd34d';
+                
+                contentHtml = `
+                    <div class="agent-section">
+                        <div class="agent-section-title">🎯 Criticality Assessment</div>
+                        <div class="agent-criticality">
+                            <div class="criticality-icon">${criticalityIcon}</div>
+                            <div class="criticality-text">
+                                <div class="criticality-label">Alert Level</div>
+                                <div class="criticality-value" style="color: ${criticalityColor};">${agentStatus}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="agent-section">
+                        <div class="agent-section-title">🤖 AI Recommendation</div>
+                        <div class="agent-recommendation">
+                            <div class="recommendation-icon">💡 Clinical Action</div>
+                            <div class="recommendation-text">${agentRec}</div>
+                        </div>
+                    </div>
+                `;
+                
+                if (primaryAlert) {
+                    contentHtml += `
+                        <div class="agent-section">
+                            <div class="agent-section-title">📋 Primary Alert</div>
+                            <div class="agent-recommendation">
+                                <div class="recommendation-icon">🔍 Diagnosis</div>
+                                <div class="recommendation-text">
+                                    <strong>${formatDiseaseName(primaryAlert.disease)}</strong><br>
+                                    Probability: ${Math.round(primaryAlert.probability * 100)}%
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                if (agentStatus === 'Critical') {
+                    contentHtml += `
+                        <div class="agent-section">
+                            <div class="agent-section-title">🚨 Escalation Alert</div>
+                            <div class="agent-escalation">
+                                <div class="escalation-header">
+                                    <div class="escalation-icon">📞</div>
+                                    <div class="escalation-title">Doctor Notification Required</div>
+                                </div>
+                                <div class="escalation-reason">
+                                    Critical condition detected. Attending physician has been notified. 
+                                    ${primaryAlert ? `High risk for ${formatDiseaseName(primaryAlert.disease)}.` : ''} 
+                                    Immediate intervention may be required.
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // Add timeline
+                const currentTime = new Date().toLocaleTimeString('en-US', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                contentHtml += `
+                    <div class="agent-section">
+                        <div class="agent-section-title">⏱️ Activity Timeline</div>
+                        <div class="agent-timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-time">${currentTime}</div>
+                                <div class="timeline-content">Alert detected and analyzed</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-time">${currentTime}</div>
+                                <div class="timeline-content">AI recommendation generated</div>
+                            </div>
+                            ${agentStatus === 'Critical' ? `
+                            <div class="timeline-item">
+                                <div class="timeline-time">${currentTime}</div>
+                                <div class="timeline-content">Doctor notification sent</div>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('agentContent').innerHTML = contentHtml;
+        }
+
+        function renderAlertList() {
+            const patientArray = Object.entries(patients);
+            
+            if (patientArray.length === 0) {
+                document.getElementById('alertList').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⏳</div>
+                        <div class="empty-state-text">Waiting for patient data...</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const alertsHtml = patientArray.map(([patientId, data]) => {
+                const alerts = data.alerts || [];
+                const primaryAlert = data.primary_alert || null;
+                const agentStatus = data.agent_status || 'Unknown';
+                
+                let badgeClass = 'normal';
+                let badgeText = 'Normal';
+                
+                if (agentStatus === 'Critical') {
+                    badgeClass = 'critical';
+                    badgeText = 'Critical';
+                } else if (agentStatus === 'Warning') {
+                    badgeClass = 'warning';
+                    badgeText = 'Warning';
+                }
+                
+                const selectedClass = patientId == selectedPatientId ? 'selected' : '';
+                
+                let diseaseText = 'No alerts';
+                if (primaryAlert) {
+                    diseaseText = `${formatDiseaseName(primaryAlert.disease)} (${Math.round(primaryAlert.probability * 100)}%)`;
+                }
+                
+                return `
+                    <div class="alert-card ${selectedClass}" onclick="selectPatient('${patientId}')">
+                        <div class="alert-header">
+                            <div class="patient-id">Patient ${patientId}</div>
+                            <div class="alert-badge ${badgeClass}">${badgeText}</div>
+                        </div>
+                        <div class="alert-disease">${diseaseText}</div>
+                        <div class="alert-probability">${alerts.length} alert(s) detected</div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('alertList').innerHTML = alertsHtml;
+        }
+
+        function selectPatient(patientId) {
+            selectedPatientId = patientId;
+            
+            // Initialize vital history for new patient
+            if (!vitalHistory[patientId]) {
+                vitalHistory[patientId] = {
+                    timestamps: [],
+                    values: {}
+                };
+            }
+            
+            // Load historical data from server if available
+            if (serverHistory[patientId] && serverHistory[patientId].length > 0) {
+                const history = vitalHistory[patientId];
+                const serverHist = serverHistory[patientId];
+                
+                // Process each historical entry with proper timestamp formatting
+                serverHist.forEach((entry, index) => {
+                    let timestamp;
+                    if (entry.timestamp) {
+                        const date = new Date(entry.timestamp);
+                        const hours = String(date.getHours()).padStart(2, '0');
+                        const minutes = String(date.getMinutes()).padStart(2, '0');
+                        const seconds = String(date.getSeconds()).padStart(2, '0');
+                        const ms = String(date.getMilliseconds()).padStart(3, '0');
+                        timestamp = `${hours}:${minutes}:${seconds}.${ms}`;
+                    } else {
+                        // Fallback: use index to create unique timestamps
+                        const now = new Date();
+                        const baseTime = now.getTime() - (serverHist.length - index) * 2000; // 2 second intervals
+                        const date = new Date(baseTime);
+                        const hours = String(date.getHours()).padStart(2, '0');
+                        const minutes = String(date.getMinutes()).padStart(2, '0');
+                        const seconds = String(date.getSeconds()).padStart(2, '0');
+                        const ms = String(date.getMilliseconds()).padStart(3, '0');
+                        timestamp = `${hours}:${minutes}:${seconds}.${ms}`;
+                    }
+                    
+                    history.timestamps.push(timestamp);
+                    
+                    const patientData = entry.data?.patient_data || {};
+                    for (const [key, field] of Object.entries(vitalMapping)) {
+                        if (!history.values[key]) history.values[key] = [];
+                        const value = patientData[field];
+                        history.values[key].push(value !== undefined ? value : null);
+                    }
+                });
+                
+                // Keep last 50 points
+                if (history.timestamps.length > 50) {
+                    const excess = history.timestamps.length - 50;
+                    history.timestamps.splice(0, excess);
+                    Object.keys(history.values).forEach(key => {
+                        history.values[key].splice(0, excess);
+                    });
+                }
+            }
+            
+            // Update UI
+            document.getElementById('selectedPatientId').textContent = `Patient ${patientId}`;
+            renderAlertList();
+            
+            // Update with current data
+            const data = patients[patientId];
+            if (data) {
+                updateVitalHistory(data);
+                updateCurrentValues(data);
+                updateAgentPanel(data);
+            } else {
+                // Still update chart with historical data
+                updateChart();
+            }
+        }
+
+        function selectVital(vital) {
+            selectedVital = vital;
+            
+            // Update button states
+            document.querySelectorAll('.vital-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            updateChart();
+        }
+
+        function getVitalLabel(key) {
+            const labels = {
+                'SpO2': 'SpO₂',
+                'HR': 'Heart Rate',
+                'RR': 'Resp. Rate',
+                'MAP': 'Mean Arterial Pressure',
+                'FiO2': 'FiO₂',
+                'ETCO2': 'ETCO₂'
+            };
+            return labels[key] || key;
+        }
+
+        function getVitalUnit(key) {
+            const units = {
+                'SpO2': '%',
+                'HR': 'bpm',
+                'RR': '/min',
+                'MAP': 'mmHg',
+                'FiO2': '%',
+                'ETCO2': 'mmHg'
+            };
+            return units[key] || '';
+        }
+
+        function getVitalStatus(type, value) {
+            if (value === null || value === undefined || isNaN(value)) return '';
+            
+            const ranges = {
+                'SpO2': { critical: [0, 88], warning: [88, 92] },
+                'HR': { critical: [0, 40, 140, 200], warning: [40, 50, 120, 140] },
+                'MAP': { critical: [0, 60, 110, 200], warning: [60, 65, 100, 110] },
+                'RR': { critical: [0, 8, 30, 50], warning: [8, 10, 24, 30] }
+            };
+            
+            const range = ranges[type];
+            if (!range) return 'normal';
+            
+            if (range.critical) {
+                if (range.critical.length === 2) {
+                    if (value < range.critical[1]) return 'critical';
+                } else {
+                    if (value < range.critical[1] || value > range.critical[2]) return 'critical';
+                }
+            }
+            
+            if (range.warning) {
+                if (range.warning.length === 2) {
+                    if (value < range.warning[1]) return 'warning';
+                } else {
+                    if (value < range.warning[1] || value > range.warning[2]) return 'warning';
+                }
+            }
+            
+            return 'normal';
+        }
+
+        function formatDiseaseName(code) {
+            const mapping = {
+                'ARDS': 'ARDS',
+                'Hypercapnic_RF': 'Hypercapnic Respiratory Failure',
+                'Asthma_COPD': 'Asthma/COPD',
+                'PE_like': 'Pulmonary Embolism-like',
+                'Shock_like': 'Shock-like Syndrome'
+            };
+            return mapping[code] || code;
+        }
+
+        function updateConnectionStatus(connected) {
+            const statusEl = document.getElementById('connectionStatus');
+            const dotEl = document.getElementById('connectionDot');
+            
+            if (connected) {
+                statusEl.textContent = 'Live';
+                dotEl.style.background = '#10b981';
+            } else {
+                statusEl.textContent = 'Disconnected';
+                dotEl.style.background = '#ef4444';
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = 
+                now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        
+        // Force refresh function for testing
+        function forceRefresh() {
+            console.log('Force refresh triggered');
+            if (selectedPatientId) {
+                const latestData = patients[selectedPatientId];
+                if (latestData) {
+                    console.log('Refreshing with latest data:', latestData);
+                    updateVitalHistory(latestData);
+                    updateCurrentValues(latestData);
+                    updateAgentPanel(latestData);
+                    updateChart();
+                } else {
+                    console.log('No data available for selected patient');
+                }
+            } else {
+                console.log('No patient selected');
+                // Try to select first available
+                const availablePatients = Object.keys(patients);
+                if (availablePatients.length > 0) {
+                    selectPatient(availablePatients[0]);
+                }
+            }
+        }
+
+        // Periodic chart refresh to ensure smooth updates
+        let lastUpdateTime = {};
+        function periodicChartRefresh() {
+            if (selectedPatientId && vitalHistory[selectedPatientId]) {
+                const history = vitalHistory[selectedPatientId];
+                const currentDataPoints = history.timestamps.length;
+                const lastCount = lastUpdateTime[selectedPatientId] || 0;
+                
+                // Always update chart if we have data
+                if (currentDataPoints > 0) {
+                    if (currentDataPoints > lastCount) {
+                        console.log(`New data points detected: ${lastCount} -> ${currentDataPoints}`);
+                        lastUpdateTime[selectedPatientId] = currentDataPoints;
+                    }
+                    updateChart();
+                }
+            }
+        }
+        
+        // Force update current values periodically - this ensures UI stays in sync
+        function periodicValueUpdate() {
+            if (selectedPatientId) {
+                const latestData = patients[selectedPatientId];
+                if (latestData) {
+                    updateCurrentValues(latestData);
+                    updateAgentPanel(latestData);
+                } else {
+                    // Try to get data from any patient if selected one has no data
+                    const availablePatients = Object.keys(patients);
+                    if (availablePatients.length > 0 && !patients[selectedPatientId]) {
+                        console.log('Selected patient has no data, switching to first available');
+                        selectPatient(availablePatients[0]);
+                    }
+                }
+            } else {
+                // Auto-select first available patient
+                const availablePatients = Object.keys(patients);
+                if (availablePatients.length > 0) {
+                    console.log('No patient selected, auto-selecting first available');
+                    selectPatient(availablePatients[0]);
+                }
+            }
+        }
+
+        // Initialize
+        console.log('Initializing dashboard...');
+        initChart();
+        connectWebSocket();
+        setInterval(updateClock, 1000);
+        setInterval(periodicChartRefresh, 500); // Refresh chart every 500ms for smoother updates
+        setInterval(periodicValueUpdate, 500); // Update values every 500ms
+        updateClock();
+        
+        // Debug: Log state every 5 seconds
+        setInterval(() => {
+            console.log('Dashboard State:', {
+                selectedPatient: selectedPatientId,
+                totalPatients: Object.keys(patients).length,
+                hasHistory: selectedPatientId ? !!vitalHistory[selectedPatientId] : false,
+                historyLength: selectedPatientId && vitalHistory[selectedPatientId] ? vitalHistory[selectedPatientId].timestamps.length : 0,
+                wsConnected: ws && ws.readyState === WebSocket.OPEN
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
