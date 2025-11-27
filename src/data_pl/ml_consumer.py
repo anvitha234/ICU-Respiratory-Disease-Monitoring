@@ -1,5 +1,6 @@
 # ml_consumer.py
 import json
+import os
 import joblib
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier  # for type hints / safety
@@ -110,6 +111,58 @@ MODELS_CONFIG = {
         ],
         "threshold": 0.5,
     },
+
+    "Sepsis_like": {
+        "model_path": "../models/sepsis_like_rf_model.pkl",
+        "features": [
+            "MAP_combined",
+            "Solar8000/NIBP_MBP",
+            "Solar8000/NIBP_SBP",
+            "Solar8000/NIBP_DBP",
+            "Solar8000/HR",
+            "Solar8000/PLETH_HR",
+            "Solar8000/VENT_RR",
+            "Solar8000/ETCO2",
+            "Solar8000/PLETH_SPO2",
+            "age",
+            "gender_M",
+            "gender_F",
+        ],
+        "threshold": 0.5,
+    },
+
+    "Hypoxia": {
+        "model_path": "../models/hypoxia_rf_model.pkl",
+        "features": [
+            "Solar8000/PLETH_SPO2",
+            "FIO2_frac",
+            "SF_ratio",
+            "Solar8000/VENT_RR",
+            "Solar8000/HR",
+            "MAP_combined",
+            "age",
+            "gender_M",
+            "gender_F",
+        ],
+        "threshold": 0.45,
+    },
+
+    "Hypoventilation": {
+        "model_path": "../models/hypoventilation_rf_model.pkl",
+        "features": [
+            "Solar8000/ETCO2",
+            "Solar8000/VENT_RR",
+            "Solar8000/VENT_MV",
+            "Solar8000/VENT_TV",
+            "Solar8000/HR",
+            "Solar8000/PLETH_SPO2",
+            "MAP_combined",
+            "age",
+            "gender_M",
+            "gender_F",
+        ],
+        "threshold": 0.45,
+    },
 }
 
 
@@ -126,6 +179,9 @@ def load_all_models():
         for disease, cfg in MODELS_CONFIG.items():
             path = cfg["model_path"]
             print(f"Loading model for {disease} from {path} ...")
+            if not os.path.exists(path):
+                print(f"[WARN] Model file for {disease} missing at {path}. Skipping this disease.")
+                continue
             model = joblib.load(path)
             explainer = shap.TreeExplainer(model)
 

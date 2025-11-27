@@ -520,6 +520,254 @@
             font-size: 14px;
             line-height: 1.6;
         }
+
+        /* Chat interface */
+        .agent-chat-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            border-radius: 12px;
+            padding: 14px;
+            min-height: 240px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            max-height: 260px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .chat-bubble {
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .chat-bubble.user {
+            align-self: flex-end;
+            background: rgba(59, 130, 246, 0.3);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+        }
+
+        .chat-bubble.assistant {
+            align-self: flex-start;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .chat-bubble.error {
+            background: rgba(248, 113, 113, 0.2);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input-row input {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            background: rgba(15, 23, 42, 0.7);
+            color: #cbd5e1;
+        }
+
+        .chat-input-row button {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            min-width: 70px;
+        }
+
+        .chat-input-row button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Explainability Modal */
+        .explainability-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        .explainability-modal.visible {
+            display: flex;
+        }
+
+        .explainability-content {
+            width: 90%;
+            max-width: 1200px;
+            max-height: 90vh;
+            background: #0f172a;
+            border-radius: 16px;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .explainability-header {
+            padding: 20px 28px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .explainability-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .explainability-body {
+            padding: 24px;
+            overflow-y: auto;
+            background: radial-gradient(circle at top, rgba(37, 99, 235, 0.15), transparent 55%);
+        }
+
+        .explainability-close {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .explainability-alert-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .explainability-alert-btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            background: rgba(30, 58, 138, 0.4);
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .explainability-alert-btn.active {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .explainability-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 20px;
+        }
+
+        .explain-card {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: inset 0 0 20px rgba(59, 130, 246, 0.1);
+        }
+
+        .explain-card h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #60a5fa;
+            margin-bottom: 12px;
+        }
+
+        .explain-card canvas {
+            width: 100%;
+            height: 280px;
+        }
+
+        .feature-dropdown {
+            width: 100%;
+            padding: 6px 10px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            background: rgba(15, 23, 42, 0.7);
+            color: #cbd5e1;
+        }
+
+        .shap-feature-list {
+            margin-top: 12px;
+        }
+
+        .shap-feature-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .explainability-empty {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        .explainability-error {
+            color: #f87171;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .agent-explainability-btn {
+            width: 100%;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            background: rgba(37, 99, 235, 0.2);
+            color: #bfdbfe;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .agent-explainability-btn:hover {
+            background: rgba(59, 130, 246, 0.35);
+            color: white;
+        }
+
+        .agent-explainability-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .modal-loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
     </style>
 </head>
 <body>
@@ -538,6 +786,41 @@
                 <span id="currentTime">--:--:--</span>
             </div>
             <button class="refresh-btn" onclick="forceRefresh()" title="Force Refresh">🔄 Refresh</button>
+        </div>
+    </div>
+
+    <!-- Explainability Modal -->
+    <div class="explainability-modal" id="explainabilityModal">
+        <div class="explainability-content">
+            <div class="explainability-header">
+                <h2 id="explainabilityTitle">Explainability Insights</h2>
+                <button class="explainability-close" onclick="closeExplainabilityModal()">×</button>
+            </div>
+            <div class="explainability-body">
+                <div id="explainabilityError" class="explainability-error" style="display: none;"></div>
+                <div id="explainabilityLoading" class="modal-loading">Loading explainability data...</div>
+                <div id="explainabilityAlertSelector" class="explainability-alert-selector" style="display: none;"></div>
+                <div id="explainabilityGrid" class="explainability-grid" style="display: none;">
+                    <div class="explain-card">
+                        <h3>SHAP Feature Contributions</h3>
+                        <canvas id="shapChart"></canvas>
+                        <div id="shapFeatureList" class="shap-feature-list"></div>
+                    </div>
+                    <div class="explain-card">
+                        <h3>Global Feature Importance</h3>
+                        <canvas id="importanceChart"></canvas>
+                        <div id="importanceEmpty" class="explainability-empty" style="display:none; padding:20px;">No importance data.</div>
+                    </div>
+                    <div class="explain-card">
+                        <h3>Accumulated Local Effects</h3>
+                        <select id="aleFeatureSelect" class="feature-dropdown" onchange="handleAleFeatureChange(event)"></select>
+                        <canvas id="aleChart"></canvas>
+                    </div>
+                </div>
+                <div id="explainabilityEmptyState" class="explainability-empty" style="display: none;">
+                    No explainability data available for this patient.
+                </div>
+            </div>
         </div>
     </div>
 
@@ -611,6 +894,17 @@
         let vitalHistory = {};
         let ws = null;
         let serverHistory = {}; // Store history from server
+        let explainabilityState = {
+            patientId: null,
+            alerts: [],
+            activeAlertIndex: 0,
+            selectedAleFeature: null
+        };
+        let shapChartInstance = null;
+        let aleChartInstance = null;
+        let importanceChartInstance = null;
+        let chatHistory = {};
+        let isChatSending = false;
 
         // Vital sign mapping
         const vitalMapping = {
@@ -904,6 +1198,15 @@
             statusEl.textContent = agentStatus.toUpperCase();
             statusEl.className = 'agent-status-value ' + agentStatus.toLowerCase();
             
+            let explainabilityButton = '';
+            if (alerts.length > 0) {
+                explainabilityButton = `
+                    <button class="agent-explainability-btn" onclick="openExplainabilityModal('${selectedPatientId}')">
+                        🔍 View Explainability
+                    </button>
+                `;
+            }
+
             let contentHtml = '';
             
             if (agentStatus === 'Unknown' || agentStatus === 'stable' || alerts.length === 0) {
@@ -1015,7 +1318,129 @@
                 `;
             }
             
-            document.getElementById('agentContent').innerHTML = contentHtml;
+            contentHtml += `
+                <div class="agent-section">
+                    <div class="agent-section-title">💬 Explainability Copilot</div>
+                    <div class="agent-chat-container">
+                        <div class="chat-messages" id="chatMessages"></div>
+                        <div class="chat-input-row">
+                            <input type="text" id="chatInput" placeholder="Ask how SHAP/ALE/importance justify this alert..." onkeydown="handleChatKey(event)" />
+                            <button id="chatSendButton" onclick="sendChatMessage()">Send</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('agentContent').innerHTML = explainabilityButton + contentHtml;
+            renderChatInterface();
+        }
+
+        // Chat helpers
+        function ensureChatHistory() {
+            if (!selectedPatientId) return [];
+            if (!chatHistory[selectedPatientId]) {
+                chatHistory[selectedPatientId] = [];
+            }
+            return chatHistory[selectedPatientId];
+        }
+
+        function renderChatInterface() {
+            renderChatHistory();
+            updateChatControls();
+        }
+
+        function renderChatHistory() {
+            const container = document.getElementById('chatMessages');
+            if (!container) return;
+
+            const history = selectedPatientId ? ensureChatHistory() : [];
+            if (!selectedPatientId) {
+                container.innerHTML = '<div class="empty-state-text">Select a patient to start chatting.</div>';
+                return;
+            }
+
+            if (history.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state-text" style="font-size:12px;">
+                        Ask how SHAP, ALE, or feature importance justify this alert.
+                    </div>
+                `;
+            } else {
+                container.innerHTML = history.map(entry => `
+                    <div class="chat-bubble ${entry.error ? 'error' : entry.role}">
+                        ${entry.text.replace(/\n/g, '<br>')}
+                    </div>
+                `).join('');
+            }
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function updateChatControls() {
+            const input = document.getElementById('chatInput');
+            const button = document.getElementById('chatSendButton');
+            const disabled = !selectedPatientId || isChatSending;
+            if (input) input.disabled = disabled;
+            if (button) {
+                button.disabled = disabled;
+                button.textContent = isChatSending ? 'Sending...' : 'Send';
+            }
+        }
+
+        function handleChatKey(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendChatMessage();
+            }
+        }
+
+        async function sendChatMessage() {
+            if (!selectedPatientId || isChatSending) return;
+            const input = document.getElementById('chatInput');
+            if (!input) return;
+
+            const message = input.value.trim();
+            if (!message) return;
+
+            const history = ensureChatHistory();
+            history.push({ role: 'user', text: message });
+            input.value = '';
+            renderChatHistory();
+
+            isChatSending = true;
+            updateChatControls();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        patient_id: selectedPatientId,
+                        question: message
+                    })
+                });
+
+                const data = await response.json();
+                if (response.ok && data.response) {
+                    history.push({ role: 'assistant', text: data.response });
+                } else {
+                    history.push({
+                        role: 'assistant',
+                        text: data.error || 'Explainability Copilot could not answer.',
+                        error: true
+                    });
+                }
+            } catch (error) {
+                history.push({
+                    role: 'assistant',
+                    text: 'Network error while contacting Explainability Copilot.',
+                    error: true
+                });
+            } finally {
+                isChatSending = false;
+                renderChatHistory();
+                updateChatControls();
+            }
         }
 
         function renderAlertList() {
@@ -1290,7 +1715,6 @@
                 const latestData = patients[selectedPatientId];
                 if (latestData) {
                     updateCurrentValues(latestData);
-                    updateAgentPanel(latestData);
                 } else {
                     // Try to get data from any patient if selected one has no data
                     const availablePatients = Object.keys(patients);
@@ -1307,6 +1731,301 @@
                     selectPatient(availablePatients[0]);
                 }
             }
+        }
+
+        // Explainability modal helpers
+        function resetExplainabilityModal() {
+            explainabilityState = {
+                patientId: null,
+                alerts: [],
+                activeAlertIndex: 0,
+                selectedAleFeature: null
+            };
+            destroyChart(shapChartInstance);
+            destroyChart(aleChartInstance);
+            destroyChart(importanceChartInstance);
+            shapChartInstance = null;
+            aleChartInstance = null;
+            importanceChartInstance = null;
+            document.getElementById('explainabilityError').style.display = 'none';
+        }
+
+        function destroyChart(instance) {
+            if (instance) {
+                instance.destroy();
+            }
+        }
+
+        async function openExplainabilityModal(patientId) {
+            if (!patientId) return;
+
+            const modal = document.getElementById('explainabilityModal');
+            modal.classList.add('visible');
+            document.getElementById('explainabilityTitle').textContent = `Explainability Insights · Patient ${patientId}`;
+            document.getElementById('explainabilityLoading').style.display = 'block';
+            document.getElementById('explainabilityGrid').style.display = 'none';
+            document.getElementById('explainabilityAlertSelector').style.display = 'none';
+            document.getElementById('explainabilityEmptyState').style.display = 'none';
+            document.getElementById('explainabilityError').style.display = 'none';
+
+            try {
+                const response = await fetch(`/api/patients/${patientId}/explanations`);
+                if (!response.ok) {
+                    throw new Error(`Failed to load explainability data (${response.status})`);
+                }
+                const payload = await response.json();
+
+                explainabilityState.patientId = patientId;
+                explainabilityState.alerts = payload.alerts || [];
+                explainabilityState.activeAlertIndex = 0;
+
+                const firstAlert = explainabilityState.alerts[0];
+                const topFeature = firstAlert?.global_explanations?.top_features?.[0] || null;
+                explainabilityState.selectedAleFeature = topFeature;
+
+                renderExplainabilityModal();
+            } catch (error) {
+                const errorEl = document.getElementById('explainabilityError');
+                errorEl.textContent = error.message || 'Failed to load explainability data.';
+                errorEl.style.display = 'block';
+                document.getElementById('explainabilityEmptyState').style.display = 'block';
+            } finally {
+                document.getElementById('explainabilityLoading').style.display = 'none';
+            }
+        }
+
+        function closeExplainabilityModal() {
+            document.getElementById('explainabilityModal').classList.remove('visible');
+            resetExplainabilityModal();
+        }
+
+        function renderExplainabilityModal() {
+            const hasAlerts = explainabilityState.alerts.length > 0;
+            const selector = document.getElementById('explainabilityAlertSelector');
+            const grid = document.getElementById('explainabilityGrid');
+            const emptyState = document.getElementById('explainabilityEmptyState');
+
+            if (!hasAlerts) {
+                selector.style.display = 'none';
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            selector.style.display = 'flex';
+            grid.style.display = 'grid';
+            emptyState.style.display = 'none';
+
+            renderExplainabilityAlertSelector();
+            renderShapChart();
+            renderImportanceChart();
+            renderAleChart();
+        }
+
+        function renderExplainabilityAlertSelector() {
+            const selector = document.getElementById('explainabilityAlertSelector');
+            const buttons = explainabilityState.alerts.map((alert, index) => {
+                const activeClass = index === explainabilityState.activeAlertIndex ? 'active' : '';
+                return `
+                    <button class="explainability-alert-btn ${activeClass}"
+                        onclick="selectExplainabilityAlert(${index})">
+                        ${formatDiseaseName(alert.disease)} · ${Math.round((alert.probability || 0) * 100)}%
+                    </button>
+                `;
+            });
+            selector.innerHTML = buttons.join('');
+        }
+
+        function selectExplainabilityAlert(index) {
+            explainabilityState.activeAlertIndex = index;
+            const alert = explainabilityState.alerts[index];
+            const topFeature = alert?.global_explanations?.top_features?.[0] || null;
+            explainabilityState.selectedAleFeature = topFeature;
+            renderExplainabilityModal();
+        }
+
+        function renderShapChart() {
+            const alert = explainabilityState.alerts[explainabilityState.activeAlertIndex];
+            if (!alert) return;
+
+            const shapEntries = Object.entries(alert.shap_explanation || {});
+            if (shapEntries.length === 0) {
+                document.getElementById('shapFeatureList').innerHTML = '<div class="explainability-empty">No SHAP values available.</div>';
+                destroyChart(shapChartInstance);
+                return;
+            }
+
+            const sorted = shapEntries
+                .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+                .slice(0, 10);
+
+            const labels = sorted.map(([feature]) => feature);
+            const values = sorted.map(([, value]) => value);
+
+            destroyChart(shapChartInstance);
+            const ctx = document.getElementById('shapChart').getContext('2d');
+            shapChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'SHAP Value',
+                        data: values,
+                        backgroundColor: values.map(v => v >= 0 ? 'rgba(34,197,94,0.7)' : 'rgba(248,113,113,0.7)')
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(59, 130, 246, 0.1)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        y: {
+                            ticks: { color: '#94a3b8' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ` SHAP: ${ctx.parsed.x.toFixed(3)}`
+                            }
+                        }
+                    }
+                }
+            });
+
+            const featureList = sorted.map(([feature, value]) => `
+                <div class="shap-feature-row">
+                    <span>${feature}</span>
+                    <span>${value.toFixed(4)}</span>
+                </div>
+            `).join('');
+            document.getElementById('shapFeatureList').innerHTML = featureList;
+        }
+
+        function renderImportanceChart() {
+            const alert = explainabilityState.alerts[explainabilityState.activeAlertIndex];
+            if (!alert) return;
+            const global = alert.global_explanations || {};
+            const importance = global.feature_importance || [];
+
+            const canvas = document.getElementById('importanceChart');
+            const emptyEl = document.getElementById('importanceEmpty');
+            if (!canvas || !emptyEl) return;
+
+            if (!importance.length) {
+                destroyChart(importanceChartInstance);
+                canvas.style.display = 'none';
+                emptyEl.style.display = 'block';
+                return;
+            }
+
+            emptyEl.style.display = 'none';
+            canvas.style.display = 'block';
+
+            const labels = importance.map(item => item.feature);
+            const values = importance.map(item => item.importance);
+
+            destroyChart(importanceChartInstance);
+            const ctx = canvas.getContext('2d');
+            importanceChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Relative importance',
+                        data: values,
+                        backgroundColor: 'rgba(59,130,246,0.7)'
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(59,130,246,0.1)' },
+                            beginAtZero: true,
+                            max: 1
+                        },
+                        y: {
+                            ticks: { color: '#94a3b8' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ` Importance: ${(ctx.parsed.x * 100).toFixed(1)}%`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderAleChart() {
+            const alert = explainabilityState.alerts[explainabilityState.activeAlertIndex];
+            if (!alert) return;
+            const global = alert.global_explanations || {};
+            const featureOptions = global.top_features || [];
+
+            const selectEl = document.getElementById('aleFeatureSelect');
+            selectEl.innerHTML = featureOptions.map(feat => `<option value="${feat}">${feat}</option>`).join('');
+
+            if (featureOptions.length === 0) {
+                destroyChart(aleChartInstance);
+                selectEl.innerHTML = '<option>No features</option>';
+                return;
+            }
+
+            const selectedFeature = explainabilityState.selectedAleFeature || featureOptions[0];
+            explainabilityState.selectedAleFeature = selectedFeature;
+            selectEl.value = selectedFeature;
+
+            const aleData = global.ale?.[selectedFeature];
+            if (!aleData || aleData.error) {
+                destroyChart(aleChartInstance);
+                return;
+            }
+
+            destroyChart(aleChartInstance);
+            const ctx = document.getElementById('aleChart').getContext('2d');
+            aleChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: aleData.values,
+                    datasets: [{
+                        label: 'ALE Effect',
+                        data: aleData.effect,
+                        borderColor: '#f97316',
+                        backgroundColor: 'rgba(249,115,22,0.15)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    scales: {
+                        x: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(59,130,246,0.1)' }
+                        },
+                        y: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(59,130,246,0.1)' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function handleAleFeatureChange(event) {
+            explainabilityState.selectedAleFeature = event.target.value;
+            renderAleChart();
         }
 
         // Initialize

@@ -1,0 +1,9 @@
+model_name,label_col,n_samples,n_positives_test,roc_auc,accuracy,precision_pos,recall_pos,f1_pos
+ards,ARDS_label,10182,192,1.0,0.9999017874680809,1.0,0.9947916666666666,0.9973890339425587
+hypercapnia,Hypercapnic_label,50907,0,,,,,
+asthma_copd,Asthma_COPD_label,10182,0,,1.0,,,
+pe_like,PE_like_label,10182,50,1.0,1.0,1.0,1.0,1.0
+shock_like,Shock_like_label,10182,127,1.0,1.0,1.0,1.0,1.0
+sepsis_like,Sepsis_like_label,50907,0,,,,,
+hypoxia,Hypoxia_label,10182,168,1.0,1.0,1.0,1.0,1.0
+hypoventilation,Hypoventilation_label,10182,15,1.0,1.0,1.0,1.0,1.0

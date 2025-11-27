@@ -79,6 +79,9 @@ def pretty_disease_name(code_name: str) -> str:
         "Asthma_COPD": "asthma/COPD exacerbation with air trapping",
         "PE_like": "pulmonary embolism–like physiology",
         "Shock_like": "shock-like hypotension",
+        "Hypoxia": "critical hypoxemia despite oxygen support",
+        "Hypoventilation": "hypoventilation or apneic ventilatory failure",
+        "Sepsis_like": "sepsis-like inflammatory response with early shock features",
     }
     return mapping.get(code_name, code_name)
 

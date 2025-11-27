@@ -7,11 +7,20 @@ Consumes from 'dashboard_recommendations' Kafka topic and serves data via WebSoc
 import json
 import asyncio
 import logging
+import sys
+from pathlib import Path
 from collections import defaultdict, deque
 from datetime import datetime
 from kafka import KafkaConsumer
 from aiohttp import web, WSMsgType
 import aiohttp_cors
+
+CURRENT_DIR = Path(__file__).resolve().parent
+if str(CURRENT_DIR) not in sys.path:
+    sys.path.append(str(CURRENT_DIR))
+
+from explainability import serialize_patient_alert
+from chat_agent import ExplainabilityChatAgent
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -21,6 +30,7 @@ logger = logging.getLogger(__name__)
 PATIENT_HISTORY = defaultdict(lambda: deque(maxlen=100))  # Keep last 100 readings per patient
 ACTIVE_PATIENTS = {}  # Current state of each patient
 WEBSOCKET_CLIENTS = set()
+CHAT_AGENT = ExplainabilityChatAgent()
 
 
 def kafka_consumer_thread(broker_url, topic_name, loop):
@@ -42,7 +52,11 @@ def kafka_consumer_thread(broker_url, topic_name, loop):
         for message in consumer:
             data = message.value
             patient_data = data.get("patient_data", {})
-            patient_id = patient_data.get("patient_id", "Unknown")
+            raw_patient_id = patient_data.get("patient_id", "Unknown")
+            patient_id = str(raw_patient_id)
+
+            # Ensure downstream structures reference the normalized string id
+            data["patient_data"]["patient_id"] = patient_id
 
             # Add timestamp with milliseconds for better granularity
             timestamp = datetime.now().isoformat()
@@ -148,6 +162,52 @@ async def get_patient_history(request):
     return web.json_response(history)
 
 
+async def get_patient_explanations(request):
+    """REST endpoint returning SHAP + ALE/importance metadata for a patient."""
+    patient_id = request.match_info.get("patient_id")
+    patient_data = ACTIVE_PATIENTS.get(patient_id)
+
+    if not patient_data:
+        return web.json_response({"error": "Patient not found"}, status=404)
+
+    alerts = patient_data.get("alerts", [])
+    enriched_alerts = [serialize_patient_alert(alert) for alert in alerts]
+
+    return web.json_response({
+        "patient_id": patient_id,
+        "agent_status": patient_data.get("agent_status"),
+        "risk_trend": patient_data.get("risk_trend"),
+        "alerts": enriched_alerts,
+    })
+
+
+async def chat_with_explanations(request):
+    """REST endpoint for clinician chat using Gemini + explainability context."""
+    if not CHAT_AGENT.is_ready():
+        return web.json_response({"error": CHAT_AGENT.error}, status=500)
+
+    try:
+        payload = await request.json()
+    except Exception:
+        return web.json_response({"error": "Invalid JSON body."}, status=400)
+
+    patient_id = str(payload.get("patient_id", "")).strip()
+    question = (payload.get("question") or "").strip()
+
+    if not patient_id or not question:
+        return web.json_response({"error": "patient_id and question are required."}, status=400)
+
+    patient_data = ACTIVE_PATIENTS.get(patient_id)
+    if not patient_data:
+        return web.json_response({"error": "Patient not found."}, status=404)
+
+    enriched_alerts = [serialize_patient_alert(alert) for alert in patient_data.get("alerts", [])]
+
+    result = CHAT_AGENT.ask(patient_data, enriched_alerts, question)
+    status = 200 if "response" in result else 500
+    return web.json_response(result, status=status)
+
+
 async def index(request):
     """Serve the dashboard HTML."""
     import os
@@ -203,6 +263,8 @@ def create_app(kafka_broker, kafka_topic):
     app.router.add_get("/ws", websocket_handler)
     app.router.add_get("/api/patients", get_patients)
     app.router.add_get("/api/patients/{patient_id}/history", get_patient_history)
+    app.router.add_get("/api/patients/{patient_id}/explanations", get_patient_explanations)
+    app.router.add_post("/api/chat", chat_with_explanations)
 
     # Configure CORS on all routes
     for route in list(app.router.routes()):
